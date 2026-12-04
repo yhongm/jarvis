@@ -109,6 +109,13 @@ The agent can call these tools (subject to **allowed dirs** and **yes/no** autho
   ```
 - **MCP client** — configure external MCP servers in `config.toml`; agent uses `mcp_list_servers` / `mcp_invoke`.
 
+### Multi-agent orchestration
+
+- **Sub-agent fan-out** — the `subagent` tool's `spawn_batch` starts several isolated child agents in parallel (`research` / `code` / `shell` / `reviewer` roles) and aggregates them into a batch ledger; read results with `batch_status`, stop a whole batch with `batch_cancel`.
+- **Parallel plans** — the `plan` tool's `execute_parallel` runs subtasks concurrently in dependency-ordered waves (tasks whose dependencies are unmet never start early; a cyclic plan is rejected outright).
+- **Isolation & safety** — child agents never get `computer_use` / `plan` / `subagent`, preventing recursive spawns and GUI hijacking; risky operations bubble up to the parent session for approval via `AuthScope`, so parent and child requests never evict each other.
+- **Observability** — the Web UI "Subtasks" drawer shows batch and per-item status live; REST exposes the `/api/subagent-batches` endpoints.
+
 ### Scheduled tasks
 
 - Built-in **scheduler** tool and gateway background runner.

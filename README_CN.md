@@ -108,6 +108,13 @@ Agent 可调用以下工具（受 **allowed dirs** 与敏感操作 **yes/no** �
   ```
 - **MCP 客户端** — 在 `config.toml` 配置外部 MCP 服务；Agent 通过 `mcp_list_servers` / `mcp_invoke` 调用。
 
+### 多 Agent 编排
+
+- **子 Agent 扇出** — `subagent` 工具的 `spawn_batch` 一次并行启动多个隔离子 Agent（`research` / `code` / `shell` / `reviewer` 角色），聚合为一个批次账本；用 `batch_status` 读结果、`batch_cancel` 整批取消。
+- **并行计划** — `plan` 工具的 `execute_parallel` 按依赖图分批并发执行子任务（依赖未满足的不会提前启动，依赖成环则整体拒绝）。
+- **隔离与安全** — 子 Agent 一律禁用 `computer_use` / `plan` / `subagent`，杜绝递归 spawn 与 GUI 抢占；高危操作经 `AuthScope` 冒泡到父会话授权，父子请求互不顶替。
+- **可观测** — Web UI「子任务」抽屉实时展示批次与逐项状态；REST 提供 `/api/subagent-batches` 系列端点。
+
 ### 定时任务
 
 - 内置 **scheduler** 工具与网关后台调度。

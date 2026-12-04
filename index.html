@@ -312,6 +312,21 @@
       font-size: 0.86em; font-family: ui-monospace, Consolas, monospace;
       background: rgba(0, 100, 100, 0.08); padding: 2px 7px; border-radius: 6px;
     }
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.72);
+    }
+    .lang-switch button {
+      border: none; background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 0.82rem; font-weight: 600;
+      padding: 7px 12px; cursor: pointer;
+    }
+    .lang-switch button.active {
+      background: var(--teal); color: #fff;
+    }
   </style>
 </head>
 <body>
@@ -331,9 +346,13 @@
         </div>
       </a>
       <nav>
-        <a class="btn btn-ghost" href="#features">能力一览</a>
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button type="button" id="site-lang-zh" class="active">中文</button>
+          <button type="button" id="site-lang-en">EN</button>
+        </div>
+        <a class="btn btn-ghost" id="nav-features" href="#features">能力一览</a>
         <a class="btn btn-ghost" id="nav-repo" href="#" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn btn-primary" href="#download">下载</a>
+        <a class="btn btn-primary" id="nav-download" href="#download">下载</a>
       </nav>
     </header>
 
@@ -342,18 +361,18 @@
         <div class="eyebrow">Single Binary Agent</div>
         <h1>轻便、完整、<span class="accent">单文件</span>的桌面智能体</h1>
         <p class="hero-copy">
-          Jarvis 用 Rust 写成<strong>一个可执行文件</strong>，内嵌 Web 控制台与工具链。
-          自带分层记忆、Web 聊天图片多模态、**Discord / 飞书 / Telegram** 多通道、
-          Tree-sitter **代码**与 **Office/PDF 文档**工具——
+          Jarvis 用 Rust 写成<strong>一个可执行文件</strong>，内嵌中英双语 Web 控制台与完整工具链。
+          自带<strong>多 Agent 并行子任务</strong>、分层记忆、Web 聊天图片多模态、<strong>Discord / 飞书 / Telegram</strong> 多通道、
+          Tree-sitter <strong>代码</strong>与 <strong>Office/PDF 文档</strong>工具——
           <strong>无需安装 Node.js、Python 或 Docker</strong> 才能运行本体（仅爬虫可选本机 Chrome）。
         </p>
         <div class="pills">
           <span class="pill"><strong>单文件</strong> 分发</span>
-          <span class="pill">Discord 通道</span>
+          <span class="pill">多 Agent 并行</span>
+          <span class="pill">中英双语 WebUI</span>
+          <span class="pill">Discord / 飞书 / TG</span>
           <span class="pill">code · document</span>
-          <span class="pill">聊天图片多模态</span>
-          <span class="pill">Skills 跨平台</span>
-          <span class="pill">零 Node 依赖</span>
+          <span class="pill">Skills · MCP</span>
           <span class="pill">Windows · Mac</span>
         </div>
         <div class="cta">
@@ -366,11 +385,12 @@
         <div class="hero-card">
           <img src="assets/jarvis-icon.svg" alt="">
           <ul>
-            <li>单文件可执行：网关 + Agent 循环 + Web UI</li>
+            <li>单文件可执行：网关 + Agent 循环 + 中英双语 Web UI</li>
+            <li>多 Agent 并行协同（spawn_batch / plan），实时子任务进度抽屉</li>
             <li>Discord / 飞书 / Telegram 通道向导，统一 dispatch</li>
             <li>Web 聊天框上传图片，多模态交给视觉模型</li>
             <li>code 工具：符号定位/重命名；document：PDF/Office</li>
-            <li>Skills 向导：Claude / Cursor / 内置目录</li>
+            <li>Skills 与双向 MCP 支持：Claude / Cursor / 内置目录</li>
             <li>MEMORY / USER / ERRORS 长期记忆</li>
             <li>Windows 后台运行 · macOS LaunchAgent 自启动</li>
           </ul>
@@ -384,6 +404,12 @@
     </div>
 
     <div class="bento">
+      <article class="feat feat-highlight span-6">
+        <div class="feat-icon"><svg aria-hidden="true"><use href="#web"></use></svg></div>
+        <h3>多 Agent 并行子任务</h3>
+        <p>支持 <code>spawn_batch</code> 与 <code>plan</code> DAG 编排，主 Agent 自动拆解并并发派发多个独立子 Agent，Web 控制台右侧「子任务」抽屉实时追踪步骤与结果。</p>
+        <span class="feat-tag">Multi-Agent · Parallel</span>
+      </article>
       <article class="feat feat-highlight span-6">
         <div class="feat-icon"><svg aria-hidden="true"><use href="#vision"></use></svg></div>
         <h3>Web 聊天图片多模态</h3>
@@ -472,8 +498,8 @@
       </article>
       <article class="feat span-6">
         <div class="feat-icon"><svg aria-hidden="true"><use href="#web"></use></svg></div>
-        <h3>Web 控制台</h3>
-        <p>Material 风格聊天（含图片上传）、Skills / 通道配置向导、定时任务与 MCP 管理；Windows 支持登录自启动与后台运行。</p>
+        <h3>中英双语 Web 控制台</h3>
+        <p>Material 风格聊天（支持中文 / EN 一键切换、首页内置多 Agent 与工具用法引导、图片上传）、Skills / 通道向导、定时任务与 MCP 管理；Windows 支持后台运行。</p>
       </article>
     </div>
 
@@ -602,6 +628,248 @@
   </svg>
 
   <script>
+    var SITE_LANG_KEY = 'jarvis_site_lang';
+    var siteLang = localStorage.getItem(SITE_LANG_KEY) === 'en' ? 'en' : 'zh';
+    var lastLoadedCfg = {};
+
+    var SITE_I18N = {
+      zh: {
+        title: 'Jarvis · 个人 AI 助手下载',
+        logoSub: 'jarvis-agent · 本地智能体',
+        navFeatures: '能力一览',
+        navDownload: '下载',
+        heroTitle: '轻便、完整、<span class="accent">单文件</span>的桌面智能体',
+        heroCopy: 'Jarvis 用 Rust 写成<strong>一个可执行文件</strong>，内嵌中英双语 Web 控制台与完整工具链。自带<strong>多 Agent 并行子任务</strong>、分层记忆、Web 聊天图片多模态、<strong>Discord / 飞书 / Telegram</strong> 多通道、Tree-sitter <strong>代码</strong>与 <strong>Office/PDF 文档</strong>工具——<strong>无需安装 Node.js、Python 或 Docker</strong> 才能运行本体（仅爬虫可选本机 Chrome）。',
+        pills: ['<strong>单文件</strong> 分发', '多 Agent 并行', '中英双语 WebUI', 'Discord / 飞书 / TG', 'code · document', 'Skills · MCP', 'Windows · Mac'],
+        ctaPrimary: '下载 Windows / macOS',
+        ctaIntro: '产品介绍',
+        heroCardItems: [
+          '单文件可执行：网关 + Agent 循环 + 中英双语 Web UI',
+          '多 Agent 并行协同（spawn_batch / plan），实时子任务进度抽屉',
+          'Discord / 飞书 / Telegram 通道向导，统一 dispatch',
+          'Web 聊天框上传图片，多模态交给视觉模型',
+          'code 工具：符号定位/重命名；document：PDF/Office',
+          'Skills 与双向 MCP 支持：Claude / Cursor / 内置目录',
+          'MEMORY / USER / ERRORS 长期记忆',
+          'Windows 后台运行 · macOS LaunchAgent 自启动'
+        ],
+        featuresTitle: '为「真正能干活的助手」而设计',
+        featuresSub: '不是聊天壳，而是带记忆、人格、工具与通道的完整 Agent 运行时。',
+        bento: [
+          { h3: '多 Agent 并行子任务', p: '支持 <code>spawn_batch</code> 与 <code>plan</code> DAG 编排，主 Agent 自动拆解并并发派发多个独立子 Agent，Web 控制台右侧「子任务」抽屉实时追踪步骤与结果。' },
+          { h3: 'Web 聊天图片多模态', p: '控制台输入框左下角可上传图片（最多 4 张、单张 ≤ 4MB），预览后随消息发送；以 Multimodal 格式交给大模型，视觉能力由所选模型 API 决定。' },
+          { h3: 'Skills 跨平台目录引导', p: '自动跳过从其他系统同步来的无效路径（如 Mac 上的 <code>C:\\...</code>）；弹窗可扫描本机 Claude / Cursor / Hermes 目录，或一键使用 config 同级 <code>skills/</code> 并热重载。' },
+          { h3: '分层记忆系统', p: '会话历史与长期记忆协同：USER.md 记录你的偏好与画像，MEMORY.md 沉淀跨会话知识。Agent 启动时自动注入记忆层，越用越懂你。' },
+          { h3: '错误自动总结', p: '工具失败与异常写入 ERRORS.md，跨会话注入提示词，避免重复踩坑。' },
+          { h3: '人格与用户画像', p: '根据 USER.md 引导补齐年龄、职业等画像；对话风格与边界可随人格配置演进。' },
+          { h3: 'Skill 完整支持', p: '<code>skills/</code> 或本机 Agent 目录加载 SKILL.md，支持脚本工具与热重载；控制台 Skills 向导配置路径。' },
+          { h3: 'MCP 协议', p: '对接 Cursor、Claude 等 MCP 客户端；网关统一管理工具与会话。' },
+          { h3: '文件系统工具', p: '读写、搜索、Diff 预览；可配置允许目录，安全可控地操作本机项目。' },
+          { h3: '系统 Shell', p: '执行 PowerShell / 命令行任务，串联编译、脚本与运维操作。' },
+          { h3: '定时任务', p: '内置调度器，按计划触发 Agent 或脚本，适合巡检、日报与自动化流程。' },
+          { h3: '无头爬虫', p: 'Chromium CDP 渲染动态页，搜索 + 抓取可落地文件；静态页亦可快速回退。' },
+          { h3: '飞书机器人', p: '飞书长连接接入，与 Web 控制台共享同一套消息分发与工具能力。' },
+          { h3: 'Discord · Telegram', p: 'Web UI 通道向导：Discord Bot Token 验证 + 邀请链接；Telegram 长轮询。定时任务结果可推送到各通道。' },
+          { h3: '代码工具 code', p: '读/写/搜索/编辑、工程树、符号定义与引用、跨文件重命名；Tree-sitter 解析 Rust / TS / Python 等。' },
+          { h3: '文档工具 document', p: '解析与编辑 PDF、Word、Excel、PowerPoint；提取文本、表格替换、Markdown 转 Office。' },
+          { h3: '中英双语 Web 控制台', p: 'Material 风格聊天（支持中文 / EN 一键切换、首页内置多 Agent 与工具用法引导、图片上传）、Skills / 通道向导、定时任务与 MCP 管理；Windows 支持后台运行。' }
+        ],
+        compareYesTitle: 'Jarvis 开箱即用',
+        compareYesItems: [
+          '单个 jarvis.exe，内嵌 Web UI 静态资源',
+          '无需 Node / npm / pnpm 环境',
+          '记忆、人格、错误库本地 Markdown',
+          'Discord / 飞书 / Telegram 多通道 + Web 多模态',
+          'code · document 工具，Tree-sitter 与 Office/PDF',
+          'Windows / macOS 均从 GitHub Releases 下载'
+        ],
+        compareNoTitle: '常见 Node 类 Agent 栈',
+        compareNoItems: [
+          '需安装运行时与大量 node_modules',
+          '多进程：网关、前端、插件服务',
+          '部署复杂，内网分发成本高',
+          '版本碎片与依赖冲突'
+        ],
+        dlTitle: '下载 Jarvis',
+        dlSub: '安装包托管在 <strong>GitHub Releases</strong>，请从下方链接或 Release 页面下载。',
+        releaseBarText: '全部版本与 Release Notes：<strong id="release-label">GitHub Releases</strong>',
+        releaseLinkText: '打开 Release 页面',
+        noLinksHint: '暂无下载链接。请编辑 config.json，在 download_links 中填写 GitHub Release 附件直链。',
+        hostedSuffix: ' · 下载托管于 GitHub Releases',
+        dlBtn: '下载',
+        otherPlatform: '其他',
+        installTitle: '安装与启动',
+        installSub: 'Windows 安装向导含功能摘要；完整图文见 <a href="intro.html" style="color:var(--teal)">intro.html</a>。',
+        winSteps: [
+          '从上方下载 <strong>Setup x64</strong> 安装包并运行向导。',
+          '在 Web UI <strong>配置</strong> 中填写 API Key，或编辑 <code>%LOCALAPPDATA%\\Jarvis\\config.toml</code>。',
+          '运行开始菜单「Jarvis 网关」或 <code>JarvisAgent.exe --gateway</code>。',
+          '浏览器打开 <code>http://127.0.0.1:8080/webui/</code>；在 <strong>Skills</strong> 标签配置目录，聊天框可上传图片。'
+        ],
+        macSteps: [
+          '从上方或 GitHub Releases 下载 <strong>Setup .pkg</strong>（Apple Silicon）。',
+          '双击安装后，在「应用程序」中打开 <strong>Jarvis</strong>（自动启动 gateway）。',
+          '浏览器打开 <code>http://127.0.0.1:8080/webui/</code>，在 <strong>配置</strong> 中填写 API Key。',
+          '若 config 含 Windows 路径，Skills 向导会自动跳过并引导选择本机目录。'
+        ]
+      },
+      en: {
+        title: 'Jarvis · Personal AI Assistant Downloads',
+        logoSub: 'jarvis-agent · Local AI Agent',
+        navFeatures: 'Features',
+        navDownload: 'Download',
+        heroTitle: 'Lightweight, Complete, <span class="accent">Single-Binary</span> Desktop Agent',
+        heroCopy: 'Jarvis is written in Rust as <strong>one executable</strong> with an embedded bilingual Web Console and full toolchain. It includes <strong>parallel multi-agent subagents</strong>, layered memory, Web chat multimodal image upload, <strong>Discord / Feishu / Telegram</strong> channels, Tree-sitter <strong>code</strong> &amp; <strong>Office/PDF document</strong> tools—<strong>no Node.js, Python, or Docker required</strong> (local Chrome is optional for web crawling).',
+        pills: ['<strong>Single Binary</strong>', 'Multi-Agent Parallel', 'Bilingual WebUI', 'Discord / Feishu / TG', 'code · document', 'Skills · MCP', 'Windows · Mac'],
+        ctaPrimary: 'Download Windows / macOS',
+        ctaIntro: 'Product Intro',
+        heroCardItems: [
+          'Single executable: Gateway + Agent loop + Bilingual Web UI',
+          'Parallel multi-agent orchestration (spawn_batch / plan) with live Subtasks drawer',
+          'Discord / Feishu / Telegram channel wizards with unified dispatch',
+          'Multimodal image upload in Web chat for vision-capable models',
+          'code tool: AST symbol lookup/rename; document: PDF/Office',
+          'Skills & bidirectional MCP: Claude / Cursor / built-in directory',
+          'MEMORY / USER / ERRORS long-term Markdown memory',
+          'Windows background daemon · macOS LaunchAgent autostart'
+        ],
+        featuresTitle: 'Built for a Truly Productive Assistant',
+        featuresSub: 'Not just a chat wrapper—a complete Agent runtime with memory, persona, tools, and channels.',
+        bento: [
+          { h3: 'Multi-Agent Parallel Subagents', p: 'Supports <code>spawn_batch</code> and <code>plan</code> DAG orchestration. The main agent spawns concurrent subagents and streams live progress in the Web Console Subtasks drawer.' },
+          { h3: 'Web Chat Multimodal Images', p: 'Attach up to 4 images (≤ 4MB each) from the composer, preview inline, and send in multimodal format to vision-capable LLM APIs.' },
+          { h3: 'Cross-Platform Skills Discovery', p: 'Automatically skips invalid paths synced from another OS (e.g. <code>C:\\...</code> on macOS), scans local Claude / Cursor / Hermes folders, or enables built-in <code>skills/</code> with hot reload.' },
+          { h3: 'Layered Memory System', p: 'Session history works alongside long-term memory: USER.md stores preferences and profile while MEMORY.md accumulates cross-session knowledge.' },
+          { h3: 'Automatic Error Memory', p: 'Tool failures and exceptions are summarized into ERRORS.md and injected across sessions to avoid repeating mistakes.' },
+          { h3: 'Persona & User Profile', p: 'Guides profile onboarding via USER.md and adapts tone and boundaries with persona configuration.' },
+          { h3: 'Full Skill Support', p: 'Loads SKILL.md from <code>skills/</code> or local Agent directories with Python/JS script tools and hot reload.' },
+          { h3: 'MCP Protocol', p: 'Connects with Cursor, Claude, and external MCP servers/clients through unified gateway tool management.' },
+          { h3: 'Filesystem Tools', p: 'Read, write, search, and diff preview within configurable allowed directories.' },
+          { h3: 'System Shell', p: 'Executes PowerShell / CLI tasks for builds, scripts, and ops with authorization gates.' },
+          { h3: 'Scheduled Tasks', p: 'Built-in scheduler triggers agents or scripts on cron/intervals for daily reports and monitoring.' },
+          { h3: 'Headless Crawler', p: 'Chromium CDP dynamic page rendering plus search & file capture with static fallback.' },
+          { h3: 'Feishu Bot', p: 'Feishu long-connection integration sharing unified message dispatch and tools with the Web Console.' },
+          { h3: 'Discord · Telegram', p: 'Web UI channel wizards: Discord Bot Token verification + invite link; Telegram long polling with scheduled push support.' },
+          { h3: 'Code Tool (Tree-sitter)', p: 'Read, write, search, edit, project tree, symbol definitions/references, and cross-file rename across Rust, TS, Python, and more.' },
+          { h3: 'Document Tool', p: 'Parse and edit PDF, Word, Excel, and PowerPoint natively; extract text, replace tables, and convert Markdown to Office.' },
+          { h3: 'Bilingual Web Console', p: 'Material-style chat with Chinese/English toggle, built-in multi-agent & tool usage guide, image upload, Skills/Channel wizards, Scheduler, and MCP management.' }
+        ],
+        compareYesTitle: 'Jarvis Out-of-the-Box',
+        compareYesItems: [
+          'Single executable with embedded Web UI assets',
+          'Zero Node / npm / pnpm runtime required',
+          'Local Markdown memory, persona, and error log',
+          'Discord / Feishu / Telegram + Web multimodal',
+          'code · document tools with Tree-sitter & Office/PDF',
+          'Windows / macOS installers on GitHub Releases'
+        ],
+        compareNoTitle: 'Typical Node Agent Stacks',
+        compareNoItems: [
+          'Requires runtime installation and heavy node_modules',
+          'Multiple processes: gateway, frontend, plugin servers',
+          'Complex deployment and internal distribution',
+          'Version fragmentation and dependency conflicts'
+        ],
+        dlTitle: 'Download Jarvis',
+        dlSub: 'Installers are hosted on <strong>GitHub Releases</strong>. Download directly below or open the Release page.',
+        releaseBarText: 'All versions & Release Notes: <strong id="release-label">GitHub Releases</strong>',
+        releaseLinkText: 'Open Release Page',
+        noLinksHint: 'No download links configured yet. Add GitHub Release URLs under download_links in config.json.',
+        hostedSuffix: ' · Hosted on GitHub Releases',
+        dlBtn: 'Download',
+        otherPlatform: 'Other',
+        installTitle: 'Install & Launch',
+        installSub: 'Windows installer includes feature summary; full walkthrough in <a href="intro.html" style="color:var(--teal)">intro.html</a>.',
+        winSteps: [
+          'Download and run the <strong>Setup x64</strong> installer above.',
+          'Enter your API Key in Web UI <strong>Config</strong>, or edit <code>%LOCALAPPDATA%\\Jarvis\\config.toml</code>.',
+          'Launch "Jarvis Gateway" from Start Menu or run <code>JarvisAgent.exe --gateway</code>.',
+          'Open <code>http://127.0.0.1:8080/webui/</code> in your browser; configure Skills and attach images in chat.'
+        ],
+        macSteps: [
+          'Download <strong>Setup .pkg</strong> (Apple Silicon) above or from GitHub Releases.',
+          'Install the package and open <strong>Jarvis</strong> from Applications (starts gateway automatically).',
+          'Open <code>http://127.0.0.1:8080/webui/</code> and enter your API Key in <strong>Config</strong>.',
+          'If config contains Windows paths, the Skills wizard skips them and guides you to select a local folder.'
+        ]
+      }
+    };
+
+    function applySiteLanguage(lang) {
+      siteLang = lang === 'en' ? 'en' : 'zh';
+      localStorage.setItem(SITE_LANG_KEY, siteLang);
+      document.documentElement.lang = siteLang === 'en' ? 'en' : 'zh-CN';
+      var t = SITE_I18N[siteLang];
+      document.title = t.title;
+      document.getElementById('site-lang-zh').classList.toggle('active', siteLang === 'zh');
+      document.getElementById('site-lang-en').classList.toggle('active', siteLang === 'en');
+
+      var setHtml = function (sel, html) { var el = document.querySelector(sel); if (el) el.innerHTML = html; };
+      var setText = function (sel, txt) { var el = document.querySelector(sel); if (el) el.textContent = txt; };
+
+      setText('.logo-text span', t.logoSub);
+      setText('#nav-features', t.navFeatures);
+      setText('#nav-download', t.navDownload);
+      setHtml('.hero h1', t.heroTitle);
+      setHtml('.hero-copy', t.heroCopy);
+
+      var pills = document.querySelectorAll('.hero .pills .pill');
+      t.pills.forEach(function (html, i) { if (pills[i]) pills[i].innerHTML = html; });
+
+      setText('.hero .cta a.btn-primary', t.ctaPrimary);
+      var ctaGhosts = document.querySelectorAll('.hero .cta a.btn-ghost');
+      if (ctaGhosts[1]) ctaGhosts[1].textContent = t.ctaIntro;
+
+      var heroLis = document.querySelectorAll('.hero-card ul li');
+      t.heroCardItems.forEach(function (txt, i) { if (heroLis[i]) heroLis[i].textContent = txt; });
+
+      setText('#features h2', t.featuresTitle);
+      setText('#features p', t.featuresSub);
+
+      var feats = document.querySelectorAll('.bento .feat');
+      t.bento.forEach(function (item, i) {
+        if (!feats[i]) return;
+        var h3 = feats[i].querySelector('h3');
+        var p = feats[i].querySelector('p');
+        if (h3) h3.textContent = item.h3;
+        if (p) p.innerHTML = item.p;
+      });
+
+      setText('.compare-box.yes h3', t.compareYesTitle);
+      var yesLis = document.querySelectorAll('.compare-box.yes ul li');
+      t.compareYesItems.forEach(function (txt, i) { if (yesLis[i]) yesLis[i].textContent = txt; });
+
+      setText('.compare-box.no h3', t.compareNoTitle);
+      var noLis = document.querySelectorAll('.compare-box.no ul li');
+      t.compareNoItems.forEach(function (txt, i) { if (noLis[i]) noLis[i].textContent = txt; });
+
+      setText('#download h2', t.dlTitle);
+      setHtml('#download > p.sub', t.dlSub);
+      setHtml('#release-bar p', t.releaseBarText);
+      setText('#release-link', t.releaseLinkText);
+
+      var panels = document.querySelectorAll('section.panel');
+      if (panels[1]) {
+        var ih2 = panels[1].querySelector('h2');
+        var isub = panels[1].querySelector('p.sub');
+        if (ih2) ih2.textContent = t.installTitle;
+        if (isub) isub.innerHTML = t.installSub;
+        var blocks = panels[1].querySelectorAll('.install-block');
+        if (blocks[0]) {
+          var wLis = blocks[0].querySelectorAll('ol.steps li');
+          t.winSteps.forEach(function (h, i) { if (wLis[i]) wLis[i].innerHTML = h; });
+        }
+        if (blocks[1]) {
+          var mLis = blocks[1].querySelectorAll('ol.steps li');
+          t.macSteps.forEach(function (h, i) { if (mLis[i]) mLis[i].innerHTML = h; });
+        }
+      }
+      renderDownloads(lastLoadedCfg || {});
+    }
+
+    document.getElementById('site-lang-zh').addEventListener('click', function () { applySiteLanguage('zh'); });
+    document.getElementById('site-lang-en').addEventListener('click', function () { applySiteLanguage('en'); });
+
     function linkFilename(a) {
       if (a.file) return a.file;
       if (!a.url) return '';
@@ -624,38 +892,41 @@
     function platformLabel(p) {
       if (p === 'windows') return { title: 'Windows', tag: 'x64' };
       if (p === 'macos') return { title: 'macOS', tag: 'Apple Silicon' };
-      return { title: '其他', tag: '' };
+      return { title: SITE_I18N[siteLang].otherPlatform, tag: '' };
     }
     function appendArtifactRow(container, a) {
+      var t = SITE_I18N[siteLang];
       var row = document.createElement('div');
       row.className = 'dl-row';
       var name = linkFilename(a);
+      var lbl = siteLang === 'en' ? (a.label_en || a.label_zh || name || t.dlBtn) : (a.label_zh || a.label_en || name || t.dlBtn);
       var meta = document.createElement('div');
       meta.innerHTML =
-        '<strong>' + (a.label_zh || a.label_en || name || '下载') + '</strong>' +
+        '<strong>' + lbl + '</strong>' +
         (name ? '<small>' + name + '</small>' : '');
       row.appendChild(meta);
       var link = document.createElement('a');
       link.className = 'btn btn-primary';
       link.href = a.url;
-      link.textContent = '下载';
+      link.textContent = t.dlBtn;
       link.target = '_blank';
       link.rel = 'noopener';
       row.appendChild(link);
       container.appendChild(row);
     }
     function renderDownloads(cfg) {
+      var t = SITE_I18N[siteLang];
       var list = document.getElementById('dl-list');
       var hint = document.getElementById('dl-hint');
       list.innerHTML = '';
       var links = (cfg.download_links || []).filter(function (a) { return a.url; });
       if (!links.length) {
-        hint.textContent = '暂无下载链接。请编辑 config.json，在 download_links 中填写 GitHub Release 附件直链。';
+        hint.textContent = t.noLinksHint;
         return;
       }
       hint.textContent = (cfg.product || 'Jarvis') +
         (cfg.version ? ' v' + cfg.version : '') +
-        ' · 下载托管于 GitHub Releases';
+        t.hostedSuffix;
       var groups = { windows: [], macos: [], other: [] };
       links.forEach(function (a) {
         var p = guessPlatform(a);
@@ -708,8 +979,9 @@
       .then(function (r) { return r.ok ? r.json() : {}; })
       .catch(function () { return {}; })
       .then(function (cfg) {
-        applyConfig(cfg || {});
-        renderDownloads(cfg || {});
+        lastLoadedCfg = cfg || {};
+        applyConfig(lastLoadedCfg);
+        applySiteLanguage(siteLang);
       });
   </script>
 </body>
