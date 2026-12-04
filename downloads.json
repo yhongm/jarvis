@@ -1,7 +1,7 @@
 ﻿{
     "product":  "Jarvis",
-    "version":  "0.1.8",
-    "built_at":  "2026-12-04 17:39:49",
+    "version":  "0.1.9",
+    "built_at":  "2026-12-04 18:16:23",
     "artifacts":  [
                       {
                           "id":  "installer-windows",
@@ -9,9 +9,9 @@
                           "platform":  "windows",
                           "label_zh":  "Windows 瀹夎鍖?(x64)",
                           "label_en":  "Windows Installer (x64)",
-                          "file":  "Jarvis-Setup-0.1.8-x64.exe",
-                          "size_bytes":  11597592,
-                          "sha256":  "5323be354470d5ca709fbc0a9cdf7e84aa8439487351d281e1433eb8eca53ed3"
+                          "file":  "Jarvis-Setup-0.1.9-x64.exe",
+                          "size_bytes":  11597513,
+                          "sha256":  "e951330d451b4b66aa9c9dfe6497a50f9aa7127d1626744bfbe6ddab59a31b2b"
                       },
                       {
                           "id":  "installer-macos",
@@ -19,9 +19,9 @@
                           "platform":  "macos",
                           "label_zh":  "macOS 瀹夎鍖?(Apple Silicon)",
                           "label_en":  "macOS Installer (Apple Silicon)",
-                          "file":  "Jarvis-Setup-0.1.8-macos-aarch64.pkg",
-                          "size_bytes":  11765106,
-                          "sha256":  "a25417628e8300070d8b1447594d7c40b312df5f8c19f617fd470ef44420411b"
+                          "file":  "Jarvis-Setup-0.1.9-macos-aarch64.pkg",
+                          "size_bytes":  11758604,
+                          "sha256":  "d52439ba956aa4e6181eefda0080229accd6b0391aad4917d943e5137c26c5a1"
                       }
                   ]
 }
